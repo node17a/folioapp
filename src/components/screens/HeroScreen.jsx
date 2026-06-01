@@ -9,6 +9,26 @@ const fadeUp = (delay = 0) => ({
   transition: { duration: 0.8, ease: 'easeOut', delay },
 })
 
+const letterReveal = (delay = 0) => ({
+  initial: { opacity: 0, y: 50, rotateX: -90 },
+  animate: { opacity: 1, y: 0, rotateX: 0 },
+  transition: {
+    duration: 0.8,
+    ease: 'easeOut',
+    delay,
+    type: "spring",
+    stiffness: 100
+  },
+})
+
+const wordStagger = {
+  animate: {
+    transition: {
+      staggerChildren: 0.08,
+    },
+  },
+}
+
 export default function HeroScreen({ onBuildNow }) {
   return (
     <div className="bg-background font-sora overflow-x-hidden min-h-screen">
@@ -26,15 +46,48 @@ export default function HeroScreen({ onBuildNow }) {
       <main className="relative min-h-screen flex flex-col items-center justify-center pt-32 pb-24 px-5 md:px-16 overflow-hidden">
         <div className="max-w-[1200px] w-full text-center space-y-8 relative z-10">
 
-          <motion.h1
+          <motion.div
+            variants={wordStagger}
+            initial="initial"
+            animate="animate"
             className="text-5xl md:text-7xl font-semibold text-primary leading-[1.1] tracking-tight"
-            {...fadeUp(0.1)}
           >
-            Your portfolio <br /> in{' '}
-            <span style={{ fontFamily: "'Playfair Display', Georgia, serif", fontStyle: 'italic', fontWeight: 400 }}>
-              minutes.
-            </span>
-          </motion.h1>
+            <div>
+              {['Your', 'portfolio'].map((word, i) => (
+                <span key={word} className="inline-block mr-6">
+                  {word.split('').map((letter, j) => (
+                    <motion.span
+                      key={j}
+                      variants={letterReveal(i * 0.1 + j * 0.03)}
+                      className="inline-block"
+                    >
+                      {letter}
+                    </motion.span>
+                  ))}
+                </span>
+              ))}
+            </div>
+            <div className="flex items-center">
+              <span className="mr-4">
+                {'in'.split('').map((letter, j) => (
+                  <motion.span
+                    key={j}
+                    variants={letterReveal(0.3 + j * 0.03)}
+                    className="inline-block"
+                  >
+                    {letter}
+                  </motion.span>
+                ))}
+              </span>
+              <motion.span
+                variants={letterReveal(0.5)}
+                style={{ fontFamily: "'Playfair Display', Georgia, serif", fontStyle: 'italic', fontWeight: 400 }}
+                className="inline-block"
+              >
+                minutes.
+              </motion.span>
+            </div>
+          </motion.div>
 
           <motion.div className="flex justify-center pt-2 relative z-20" {...fadeUp(0.25)}>
             <GlassButton onClick={onBuildNow} className="px-10 py-4 text-lg">
@@ -110,9 +163,26 @@ export default function HeroScreen({ onBuildNow }) {
             initial={{ opacity: 0, x: -40 }} whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.8, ease: 'easeOut' }}
           >
-            <h2 className="text-4xl md:text-5xl font-semibold text-primary tracking-tight">
-              Find your vibe.
-            </h2>
+            <motion.h2
+              className="text-4xl md:text-5xl font-semibold text-primary tracking-tight"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.8, ease: 'easeOut' }}
+            >
+              {'Find your vibe.'.split('').map((letter, i) => (
+                <motion.span
+                  key={i}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.05, duration: 0.6 }}
+                  className="inline-block"
+                >
+                  {letter === ' ' ? '\u00A0' : letter}
+                </motion.span>
+              ))}
+            </motion.h2>
             <div className="space-y-8">
               {[
                 { color: 'bg-secondary', text: 'Chat with FOLI, our Gemini AI. It learns your name, your projects, and what makes your work yours.' },
