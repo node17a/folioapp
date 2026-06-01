@@ -50,9 +50,9 @@ export default function HeroScreen({ onBuildNow }) {
             variants={wordStagger}
             initial="initial"
             animate="animate"
-            className="text-5xl md:text-7xl font-semibold text-primary leading-[1.1] tracking-tight"
+            className="text-5xl md:text-7xl font-semibold text-primary leading-[1.1] tracking-tight text-center"
           >
-            <div>
+            <div className="text-center">
               {['Your', 'portfolio'].map((word, i) => (
                 <span key={word} className="inline-block mr-6">
                   {word.split('').map((letter, j) => (
@@ -67,7 +67,7 @@ export default function HeroScreen({ onBuildNow }) {
                 </span>
               ))}
             </div>
-            <div className="flex items-center">
+            <div className="flex items-center justify-center">
               <span className="mr-4">
                 {'in'.split('').map((letter, j) => (
                   <motion.span
