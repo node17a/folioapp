@@ -205,11 +205,26 @@ export default function HeroScreen({ onBuildNow }) {
             initial={{ opacity: 0, x: 40 }} whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.8, ease: 'easeOut' }}
           >
-            <OrbComponent size={220} paletteIndex={1} hasEyes floatDuration={8}  morphDuration={10} shiftDuration={6} className="z-20 relative" />
-            <OrbComponent size={96}  paletteIndex={2} hasEyes floatDuration={12} morphDuration={13} shiftDuration={5} className="absolute top-8 right-12 z-10" />
-            <OrbComponent size={128} paletteIndex={3} hasEyes floatDuration={15} morphDuration={11} shiftDuration={7} className="absolute -top-4 -left-4 z-10" />
-            <OrbComponent size={64}  paletteIndex={4} floatDuration={9}  morphDuration={8}  shiftDuration={4} className="absolute bottom-12 right-24 z-10" />
-            <OrbComponent size={48}  paletteIndex={5} floatDuration={11} morphDuration={9}  shiftDuration={3} className="absolute bottom-4 left-32 z-10" />
+            <motion.div ref={useParallaxOrb({ distance: -60, drift: -15, scrub: 1.5 })}>
+              <OrbComponent size={220} paletteIndex={1} hasEyes floatDuration={8} morphDuration={10} shiftDuration={6} className="z-20 relative" />
+            </motion.div>
+
+            <motion.div ref={useParallaxOrb({ distance: -40, drift: 10, scrub: 2 })} className="absolute top-8 right-12 z-10">
+              <OrbComponent size={96} paletteIndex={2} hasEyes floatDuration={12} morphDuration={13} shiftDuration={5} />
+            </motion.div>
+
+            <motion.div ref={useParallaxOrb({ distance: -80, drift: -20, scrub: 1 })} className="absolute -top-4 -left-4 z-10">
+              <OrbComponent size={128} paletteIndex={3} hasEyes floatDuration={15} morphDuration={11} shiftDuration={7} />
+            </motion.div>
+
+            <motion.div ref={useParallaxOrb({ distance: -30, drift: 25, scrub: 2.5 })} className="absolute bottom-12 right-24 z-10">
+              <OrbComponent size={64} paletteIndex={4} floatDuration={9} morphDuration={8} shiftDuration={4} />
+            </motion.div>
+
+            <motion.div ref={useParallaxOrb({ distance: -20, drift: 5, scrub: 3 })} className="absolute bottom-4 left-32 z-10">
+              <OrbComponent size={48} paletteIndex={5} floatDuration={11} morphDuration={9} shiftDuration={3} />
+            </motion.div>
+
             <div className="absolute inset-0 -z-10 rounded-full" style={{ background: 'rgba(255,255,255,0.3)', filter: 'blur(100px)' }} />
           </motion.div>
         </div>
