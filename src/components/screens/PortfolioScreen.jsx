@@ -13,6 +13,23 @@ const cardVariants = {
   }),
 }
 
+const cardHover = {
+  rest: {
+    scale: 1,
+    rotateX: 0,
+    rotateY: 0,
+    y: 0,
+    transition: { duration: 0.3, ease: 'easeOut' }
+  },
+  hover: {
+    scale: 1.05,
+    rotateX: 5,
+    rotateY: -5,
+    y: -8,
+    transition: { duration: 0.3, ease: 'easeOut' }
+  }
+}
+
 
 const bentoCard = {
   background: 'white',
@@ -76,13 +93,9 @@ export default function PortfolioScreen({ userName = 'AUDREY' }) {
           viewport={{ once: true, amount: 0.3 }}
           className="p-6 flex flex-col gap-4 cursor-pointer group"
           style={bentoCard}
-          whileHover={{
-            scale: 1.05,
-            rotateX: 5,
-            rotateY: -5,
-            y: -8,
-            transition: { duration: 0.3, ease: 'easeOut' }
-          }}
+          variants={cardHover}
+          initial="rest"
+          whileHover="hover"
           ref={useScrollMotion({
             animation: { y: -20, opacity: 1, rotateY: 2 },
             start: "top 80%",
@@ -104,23 +117,8 @@ export default function PortfolioScreen({ userName = 'AUDREY' }) {
           variants={cardVariants}
           initial="hidden"
           animate="visible"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-          className="p-6 flex flex-col gap-4 cursor-pointer group"
+          className="p-6 flex flex-col gap-4"
           style={bentoCard}
-          whileHover={{
-            scale: 1.05,
-            rotateX: 5,
-            rotateY: -5,
-            y: -8,
-            transition: { duration: 0.3, ease: 'easeOut' }
-          }}
-          ref={useScrollMotion({
-            animation: { y: -15, opacity: 1, rotateY: -2 },
-            start: "top 80%",
-            end: "top 30%",
-            scrub: 1
-          })}
         >
           <AnimatedGradientBlock delay={-5} />
           <div className="px-2 pb-2">
