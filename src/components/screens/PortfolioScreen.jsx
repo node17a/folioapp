@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import OrbComponent from '../OrbComponent'
+import { useScrollMotion } from '../../hooks/useScrollMotion'
 
 const SKILLS = ['UDUX DESN', 'INTERACTION DESIGN', 'PHOTOTYPO', 'BRANDING']
 
@@ -11,6 +12,7 @@ const cardVariants = {
     transition: { duration: 0.6, ease: 'easeOut', delay: i * 0.1 },
   }),
 }
+
 
 const bentoCard = {
   background: 'white',
@@ -70,10 +72,23 @@ export default function PortfolioScreen({ userName = 'AUDREY' }) {
           variants={cardVariants}
           initial="hidden"
           animate="visible"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.3 }}
           className="p-6 flex flex-col gap-4 cursor-pointer group"
           style={bentoCard}
-          whileHover={{ y: -4, boxShadow: '0 8px 32px rgba(0,0,0,0.1)' }}
-          transition={{ duration: 0.3 }}
+          whileHover={{
+            scale: 1.05,
+            rotateX: 5,
+            rotateY: -5,
+            y: -8,
+            transition: { duration: 0.3, ease: 'easeOut' }
+          }}
+          ref={useScrollMotion({
+            animation: { y: -20, opacity: 1, rotateY: 2 },
+            start: "top 80%",
+            end: "top 30%",
+            scrub: 1
+          })}
         >
           <AnimatedGradientBlock delay={0} />
           <div className="px-2 pb-2">
@@ -89,10 +104,23 @@ export default function PortfolioScreen({ userName = 'AUDREY' }) {
           variants={cardVariants}
           initial="hidden"
           animate="visible"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.3 }}
           className="p-6 flex flex-col gap-4 cursor-pointer group"
           style={bentoCard}
-          whileHover={{ y: -4, boxShadow: '0 8px 32px rgba(0,0,0,0.1)' }}
-          transition={{ duration: 0.3 }}
+          whileHover={{
+            scale: 1.05,
+            rotateX: 5,
+            rotateY: -5,
+            y: -8,
+            transition: { duration: 0.3, ease: 'easeOut' }
+          }}
+          ref={useScrollMotion({
+            animation: { y: -15, opacity: 1, rotateY: -2 },
+            start: "top 80%",
+            end: "top 30%",
+            scrub: 1
+          })}
         >
           <AnimatedGradientBlock delay={-5} />
           <div className="px-2 pb-2">
