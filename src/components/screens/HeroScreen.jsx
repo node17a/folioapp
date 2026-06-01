@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import OrbComponent from '../OrbComponent'
 import GlassButton from '../GlassButton'
+import { useScrollMotion, useParallaxOrb } from '../../hooks/useScrollMotion'
 
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 30 },
@@ -50,26 +51,31 @@ export default function HeroScreen({ onBuildNow }) {
             transition={{ duration: 1.4, ease: 'easeOut', delay: 0.2 }}
           >
             {/* Outer coral halo */}
-            <motion.div className="absolute rounded-full pointer-events-none" style={{
-              width: 600, height: 600,
-              background: 'radial-gradient(circle, rgba(130,60,245,0.15) 0%, rgba(255,70,125,0.08) 55%, transparent 72%)',
-              filter: 'blur(80px)',
-            }}
+            <motion.div
+              ref={useParallaxOrb({ distance: -50, drift: -10, scrub: 3 })}
+              className="absolute rounded-full pointer-events-none" style={{
+                width: 600, height: 600,
+                background: 'radial-gradient(circle, rgba(130,60,245,0.15) 0%, rgba(255,70,125,0.08) 55%, transparent 72%)',
+                filter: 'blur(80px)',
+              }}
               animate={{ scale: [1, 1.15, 1], opacity: [0.3, 0.5, 0.3] }}
               transition={{ repeat: Infinity, duration: 6, ease: 'easeInOut' }}
             />
             {/* Mid peach counter-pulse */}
-            <motion.div className="absolute rounded-full pointer-events-none" style={{
-              width: 450, height: 450,
-              background: 'radial-gradient(circle at 55% 58%, rgba(255,145,95,0.18) 0%, rgba(255,70,125,0.10) 52%, transparent 72%)',
-              filter: 'blur(50px)',
-            }}
+            <motion.div
+              ref={useParallaxOrb({ distance: -30, drift: 15, scrub: 2 })}
+              className="absolute rounded-full pointer-events-none" style={{
+                width: 450, height: 450,
+                background: 'radial-gradient(circle at 55% 58%, rgba(255,145,95,0.18) 0%, rgba(255,70,125,0.10) 52%, transparent 72%)',
+                filter: 'blur(50px)',
+              }}
               animate={{ scale: [1.1, 0.95, 1.1], opacity: [0.4, 0.6, 0.4] }}
               transition={{ repeat: Infinity, duration: 4.5, ease: 'easeInOut' }}
             />
 
             {/* Glass sphere hero orb — vivid palette 9, fast color cycle */}
             <motion.div
+              ref={useParallaxOrb({ distance: -80, drift: 25, scaleRange: 0.7, rotation: 8 })}
               animate={{ scale: [1, 1.06, 0.98, 1.03, 1] }}
               transition={{ repeat: Infinity, duration: 4.2, ease: 'easeInOut' }}
             >
