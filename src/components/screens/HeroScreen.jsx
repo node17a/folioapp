@@ -1,7 +1,9 @@
-import { motion } from 'framer-motion'
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import OrbComponent from '../OrbComponent'
+import HeroOrb from '../HeroOrb'
 import GlassButton from '../GlassButton'
-import { useScrollMotion, useParallaxOrb } from '../../hooks/useScrollMotion'
+import { useParallaxOrb } from '../../hooks/useScrollMotion'
+
 
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 30 },
@@ -30,21 +32,65 @@ const wordStagger = {
 }
 
 export default function HeroScreen({ onBuildNow }) {
+  // ── Orb parallax springs ──
+  const mouseX = useMotionValue(0)
+  const mouseY = useMotionValue(0)
+  const orbX = useSpring(mouseX, { stiffness: 55, damping: 22 })
+  const orbY = useSpring(mouseY, { stiffness: 55, damping: 22 })
+  const rotateX = useTransform(orbY, [-60, 60], [7, -7])
+  const rotateY = useTransform(orbX, [-60, 60], [-7, 7])
+
+
+  const handleHeroMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const dx = e.clientX - rect.left - rect.width  / 2
+    const dy = e.clientY - rect.top  - rect.height / 2
+    mouseX.set(dx * 0.08)
+    mouseY.set(dy * 0.08)
+  }
+  const handleHeroMouseLeave = () => {
+    mouseX.set(0)
+    mouseY.set(0)
+  }
+
   return (
     <div className="bg-background font-sora overflow-x-hidden min-h-screen">
 
       {/* ── NavBar ── */}
       <nav className="glass fixed top-0 left-0 right-0 z-50 h-20 flex justify-between items-center px-5 md:px-16 max-w-[1200px] mx-auto w-full rounded-b-xl">
-        <div className="text-2xl font-semibold tracking-tighter text-on-surface">FOLIO.</div>
-        <div className="flex items-center gap-8">
-          <a className="text-on-surface-variant font-medium text-sm hover:text-primary transition-colors" href="#">About</a>
-          <GlassButton onClick={onBuildNow} className="px-6 py-2.5 text-sm">Log In</GlassButton>
+        <img src="/folio-logo.png" alt="FOLIO" className="h-9 w-auto" />
+        <div className="hidden md:flex items-center gap-8">
+          <a className="text-on-surface-variant font-medium text-sm hover:text-primary transition-colors" href="#">How it works</a>
+          <a className="text-on-surface-variant font-medium text-sm hover:text-primary transition-colors" href="#">Templates</a>
+          <a className="text-on-surface-variant font-medium text-sm hover:text-primary transition-colors" href="#">Examples</a>
+        </div>
+        <div className="flex items-center gap-4">
+          <a className="text-on-surface-variant font-medium text-sm hover:text-primary transition-colors" href="#">Log in</a>
+          <button
+            onClick={onBuildNow}
+            className="px-5 py-2.5 text-sm font-semibold text-white rounded-full hover:opacity-90 transition-opacity"
+            style={{ background: '#0D0D2B' }}
+          >
+            Sign Up
+          </button>
         </div>
       </nav>
 
       {/* ── Hero Section ── */}
-      <main className="relative min-h-screen flex flex-col items-center justify-center pt-32 pb-24 px-5 md:px-16 overflow-hidden">
+      <main
+        className="relative min-h-screen flex flex-col items-center justify-center pt-32 pb-24 px-5 md:px-16 overflow-hidden"
+        onMouseMove={handleHeroMouseMove}
+        onMouseLeave={handleHeroMouseLeave}
+      >
         <div className="max-w-[1200px] w-full text-center space-y-8 relative z-10">
+
+          {/* Eyebrow */}
+          <motion.p
+            className="text-xs font-semibold tracking-[0.2em] uppercase text-on-surface-variant/60"
+            {...fadeUp(0)}
+          >
+            Build your portfolio
+          </motion.p>
 
           <motion.div
             variants={wordStagger}
@@ -107,38 +153,34 @@ export default function HeroScreen({ onBuildNow }) {
             <motion.div
               ref={useParallaxOrb({ distance: -50, drift: -10, scrub: 3 })}
               className="absolute rounded-full pointer-events-none" style={{
-                width: 600, height: 600,
-                background: 'radial-gradient(circle, rgba(130,60,245,0.15) 0%, rgba(255,70,125,0.08) 55%, transparent 72%)',
-                filter: 'blur(80px)',
+                width: 620, height: 620,
+                background: 'radial-gradient(circle, rgba(110,55,235,0.20) 0%, rgba(148,98,255,0.10) 52%, transparent 72%)',
+                filter: 'blur(90px)',
               }}
-              animate={{ scale: [1, 1.15, 1], opacity: [0.3, 0.5, 0.3] }}
+              animate={{ scale: [1, 1.18, 1], opacity: [0.35, 0.55, 0.35] }}
               transition={{ repeat: Infinity, duration: 6, ease: 'easeInOut' }}
             />
-            {/* Mid peach counter-pulse */}
+            {/* Mid lavender counter-pulse */}
             <motion.div
               ref={useParallaxOrb({ distance: -30, drift: 15, scrub: 2 })}
               className="absolute rounded-full pointer-events-none" style={{
-                width: 450, height: 450,
-                background: 'radial-gradient(circle at 55% 58%, rgba(255,145,95,0.18) 0%, rgba(255,70,125,0.10) 52%, transparent 72%)',
-                filter: 'blur(50px)',
+                width: 460, height: 460,
+                background: 'radial-gradient(circle at 55% 58%, rgba(178,138,255,0.22) 0%, rgba(110,55,235,0.12) 52%, transparent 72%)',
+                filter: 'blur(55px)',
               }}
-              animate={{ scale: [1.1, 0.95, 1.1], opacity: [0.4, 0.6, 0.4] }}
+              animate={{ scale: [1.1, 0.95, 1.1], opacity: [0.4, 0.65, 0.4] }}
               transition={{ repeat: Infinity, duration: 4.5, ease: 'easeInOut' }}
             />
 
-            {/* Glass sphere hero orb — vivid palette 9, fast color cycle */}
+            {/* Hyperrealistic glass orb — Three.js, parallax-wrapped */}
             <motion.div
               ref={useParallaxOrb({ distance: -80, drift: 25, scaleRange: 0.7, rotation: 8 })}
-              animate={{ scale: [1, 1.06, 0.98, 1.03, 1] }}
-              transition={{ repeat: Infinity, duration: 4.2, ease: 'easeInOut' }}
+              style={{ x: orbX, y: orbY, rotateX, rotateY, perspective: 1200, position: 'relative', width: 440, height: 440 }}
+              whileHover={{ scale: 1.03 }}
+              transition={{ type: 'spring', stiffness: 200, damping: 20 }}
+              className="cursor-pointer"
             >
-              <OrbComponent
-                size={440}
-                paletteIndex={9}
-                floatDuration={8}
-                morphDuration={5}
-                shiftDuration={4}
-              />
+              <HeroOrb size={440} />
             </motion.div>
           </motion.div>
         </div>
@@ -186,7 +228,7 @@ export default function HeroScreen({ onBuildNow }) {
             <div className="space-y-8">
               {[
                 { color: 'bg-secondary', text: 'Chat with FOLI, our Gemini AI. It learns your name, your projects, and what makes your work yours.' },
-                { color: null, hex: '#FF6B8A', text: 'Pick your visual identity from four orb characters. Each one carries a distinct aesthetic and mood.' },
+                { color: null, hex: '#FF6B8A', text: 'Pick your visual identity from five orb characters. Each one carries a distinct aesthetic and mood.' },
                 { color: 'bg-primary', text: 'Your portfolio goes live instantly, shareable via QR code at any networking event or conference.' },
               ].map(({ color, hex, text }, i) => (
                 <div key={i} className="flex items-start gap-4">
@@ -230,16 +272,170 @@ export default function HeroScreen({ onBuildNow }) {
         </div>
       </section>
 
+      {/* ── Steps Section ── */}
+      <section className="py-24 px-5 md:px-16">
+        <div className="max-w-[1200px] mx-auto">
+          <motion.h2
+            className="text-4xl md:text-5xl font-semibold text-primary tracking-tight text-center mb-16"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.8, ease: 'easeOut' }}
+          >
+            From idea to portfolio in four steps.
+          </motion.h2>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+            {[
+              { step: '01', title: 'Tell FOLIO about yourself', desc: 'Answer a few quick questions about who you are and what you have built.', palette: 3, color: 'rgba(150,100,255,1)' },
+              { step: '02', title: 'Upload your projects', desc: 'Add images, titles and descriptions for up to five of your best work.', palette: 2, color: 'rgba(255,100,140,1)' },
+              { step: '03', title: 'Pick your vibe', desc: 'Choose from five aesthetic personalities. Your portfolio adapts to match.', palette: 6, color: 'rgba(255,65,110,1)' },
+              { step: '04', title: 'Share Instantly', desc: 'Get a live link and QR code ready to show at conferences and events.', palette: 8, color: 'rgba(30,50,120,1)' },
+            ].map((s, i) => (
+              <motion.div
+                key={s.step}
+                className="bg-white/70 backdrop-blur-sm rounded-2xl p-6 flex flex-col gap-3 border border-white/60"
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                whileHover={{ y: -8, boxShadow: '0 20px 60px rgba(130,60,245,0.12)' }}
+                transition={{ duration: 0.6, ease: 'easeOut', delay: i * 0.1, hover: { type: 'spring', stiffness: 300, damping: 22 } }}
+              >
+                <OrbComponent size={80} paletteIndex={s.palette} hasEyes noGlow floatDuration={6} morphDuration={8} shiftDuration={5} />
+                <p className="text-xs font-semibold" style={{ color: s.color }}>Step {s.step}.</p>
+                <h3 className="text-base font-semibold text-on-surface leading-snug">{s.title}</h3>
+                <p className="text-sm font-light text-on-surface-variant leading-relaxed">{s.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Five Vibes Section ── */}
+      <section className="py-24 px-5 md:px-16">
+        <div className="max-w-[1200px] mx-auto text-center">
+          <motion.h2
+            className="text-4xl md:text-5xl font-semibold text-primary tracking-tight mb-4"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.8, ease: 'easeOut' }}
+          >
+            Five vibes. Endless possibilities.
+          </motion.h2>
+          <motion.p
+            className="text-base font-light text-on-surface-variant mb-16"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7, ease: 'easeOut', delay: 0.1 }}
+          >
+            Pick the aesthetic that feels most like you.
+          </motion.p>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-6 mb-16">
+            {[
+              { label: 'Moody and Editorial', desc: 'Dark, confident, minimal.', palette: 8 },
+              { label: 'Dreamy and Soft', desc: 'Airy, creative, warm.', palette: 1 },
+              { label: 'Bold and Warm', desc: 'Energetic, vivid, expressive.', palette: 6 },
+              { label: 'Clean and Fresh', desc: 'Bright, open, professional.', palette: 0 },
+              { label: 'Golden and Ethereal', desc: 'Warm amber, luxe, refined.', palette: 5 },
+            ].map((v, i) => (
+              <motion.div
+                key={v.label}
+                className="flex flex-col items-center gap-5 cursor-pointer"
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                whileHover="hovered"
+                transition={{ duration: 0.6, ease: 'easeOut', delay: i * 0.1 }}
+              >
+                <motion.div
+                  variants={{ hovered: { scale: 1.08, y: -6 } }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+                >
+                  <OrbComponent size={155} paletteIndex={v.palette} hasEyes floatDuration={7 + i} morphDuration={9} shiftDuration={6} />
+                </motion.div>
+                <div>
+                  <motion.p
+                    className="font-semibold text-on-surface text-sm"
+                    variants={{ hovered: { color: '#7C3AED' } }}
+                    transition={{ duration: 0.2 }}
+                  >{v.label}</motion.p>
+                  <p className="font-light text-on-surface-variant text-xs mt-1">{v.desc}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7, ease: 'easeOut', delay: 0.2 }}
+          >
+            <button
+              onClick={onBuildNow}
+              className="px-8 py-3.5 text-sm font-semibold text-white rounded-full hover:opacity-90 transition-opacity"
+              style={{ background: '#0D0D2B' }}
+            >
+              Find your vibe now
+            </button>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── Testimonials Section ── */}
+      <section className="py-24 px-5 md:px-16">
+        <div className="max-w-[1200px] mx-auto">
+          <motion.h2
+            className="text-4xl md:text-5xl font-semibold text-primary tracking-tight text-center mb-16"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.8, ease: 'easeOut' }}
+          >
+            Students love FOLIO.
+          </motion.h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              { quote: '"I built my entire portfolio in under ten minutes before a hackathon. Three people scanned my QR code that same evening."', name: 'Priya S.', role: 'Computer Science, UCL', avatar: '/avatar-priya.png' },
+              { quote: '"I had been putting off making a portfolio for two years. FOLIO made it feel effortless. The vibe picker is genuinely fun."', name: 'Marcus T.', role: 'Design, Edinburgh', avatar: '/avatar-marcus.png' },
+              { quote: '"Every recruiter I spoke to at the careers fair asked how I made my portfolio. FOLIO does things I would not know how to code myself."', name: 'Aiko R.', role: 'Product Management, LSE', avatar: '/avatar-aiko.png' },
+            ].map((t, i) => (
+              <motion.div
+                key={t.name}
+                className="bg-white/70 backdrop-blur-sm rounded-2xl p-8 flex flex-col gap-6 border border-white/60"
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                whileHover={{ y: -6, boxShadow: '0 24px 64px rgba(130,60,245,0.10)' }}
+                transition={{ duration: 0.6, ease: 'easeOut', delay: i * 0.1 }}
+              >
+                <img
+                  src={t.avatar}
+                  alt={t.name}
+                  className="w-16 h-16 rounded-full object-cover object-top flex-shrink-0"
+                  style={{ background: '#f3f0ff' }}
+                />
+                <p className="text-base font-light text-on-surface leading-relaxed flex-1">{t.quote}</p>
+                <div>
+                  <p className="text-sm font-semibold text-on-surface">{t.name}</p>
+                  <p className="text-xs font-light text-on-surface-variant mt-0.5">{t.role}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ── Footer ── */}
       <footer className="border-t border-on-surface/5 w-full" style={{ background: 'rgba(255,255,255,0.4)' }}>
         <div className="flex flex-col md:flex-row justify-between items-center px-16 py-12 w-full max-w-[1200px] mx-auto gap-8">
-          <div className="text-2xl font-semibold text-primary tracking-tighter">FOLIO.</div>
+          <img src="/folio-logo.png" alt="FOLIO" className="h-8 w-auto opacity-70" />
           <div className="flex flex-wrap justify-center gap-8">
             {['Privacy', 'Terms', 'Community', 'Guidelines'].map(l => (
               <a key={l} className="text-on-surface-variant text-sm hover:text-primary transition-colors" href="#">{l}</a>
             ))}
           </div>
-          <div className="text-xs font-medium text-on-surface-variant opacity-40">2024 FOLIO. All rights reserved.</div>
+          <div className="text-xs font-medium text-on-surface-variant opacity-40">2026 FOLIO. All rights reserved.</div>
         </div>
       </footer>
     </div>

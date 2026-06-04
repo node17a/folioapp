@@ -17,11 +17,49 @@ function FoliAvatar() {
   )
 }
 
-// ── Pre-filled placeholder project slots ─────────────────────────────────────
-const PROJECTS = [
-  { id: 1, title: 'Aura Interactive',    description: 'Haptic feedback app for emotionally responsive UI.',          gradient: 'linear-gradient(135deg, #667eea, #764ba2)' },
-  { id: 2, title: 'Coral Brand System',  description: 'Visual identity for an ethical streetwear label.',            gradient: 'linear-gradient(135deg, #f093fb, #f5576c)' },
-  { id: 3, title: 'Fold',                description: 'AR-based wayfinding concept for university campuses.',        gradient: 'linear-gradient(135deg, #4facfe, #00f2fe)' },
+// ── Typing indicator — shown while FOLI is "thinking" ────────────────────────
+function ThinkingBubble() {
+  return (
+    <motion.div
+      className="flex gap-3 items-end"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 6 }}
+      transition={{ duration: 0.25 }}
+    >
+      <FoliAvatar />
+      <div className="px-5 py-4 rounded-[18px] rounded-tl-sm flex items-center gap-1.5"
+        style={{ background: 'white', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+        {[0, 0.18, 0.36].map((delay, i) => (
+          <motion.span
+            key={i}
+            className="block w-2 h-2 rounded-full"
+            style={{ background: '#c4b5fd' }}
+            animate={{ y: [0, -6, 0], opacity: [0.5, 1, 0.5] }}
+            transition={{ repeat: Infinity, duration: 0.9, delay, ease: 'easeInOut' }}
+          />
+        ))}
+      </div>
+    </motion.div>
+  )
+}
+
+// ── Default project data (2 slots) ───────────────────────────────────────────
+const DEFAULT_PROJECTS = [
+  {
+    id: 1,
+    title: '',
+    description: '',
+    gradient: 'linear-gradient(135deg, #667eea, #764ba2)',
+    imageUrl: null,
+  },
+  {
+    id: 2,
+    title: '',
+    description: '',
+    gradient: 'linear-gradient(135deg, #11998e, #38ef7d)',
+    imageUrl: null,
+  },
 ]
 
 // ── Scattered character orbs config ──────────────────────────────────────────
@@ -41,7 +79,9 @@ export default function ChatbotScreen({ onNext }) {
   const [input, setInput]           = useState('')
   const [step, setStep]             = useState(0)
   const [userName, setUserName]     = useState('')
+  const [thinking, setThinking]     = useState(false)
   const [transitioning, setTransitioning] = useState(false)
+  const [uploadedProjects, setUploadedProjects] = useState([])
   const bottomRef = useRef(null)
 
   useEffect(() => {
@@ -59,31 +99,40 @@ export default function ChatbotScreen({ onNext }) {
     if (step === 0) {
       const name = text
       setUserName(name)
+      setThinking(true)
       setTimeout(() => {
+        setThinking(false)
         addMsg({ role: 'foli', text: `Hi ${name}! Are you a student, a working professional, or something in between?` })
         setStep(1)
-      }, 700)
+      }, 1900)
     } else if (step === 1) {
+      setThinking(true)
       setTimeout(() => {
-        addMsg({ role: 'foli', text: "Got it! Now let's talk about your work. Upload up to 3 project images and give each one a short title and description.", showProjects: true })
+        setThinking(false)
+        addMsg({ role: 'foli', text: "Got it! Now let's talk about your work. Upload images for your 2 projects and give each one a title and description.", showProjects: true })
         setStep(2)
-      }, 700)
+      }, 2100)
     } else if (step === 3) {
+      setThinking(true)
       setTimeout(() => {
+        setThinking(false)
         addMsg({ role: 'foli', text: "Perfect. I have everything I need to build your portfolio. Let's find your vibe." })
         setStep(4)
         setTransitioning(true)
-        setTimeout(() => onNext(userName), 1500)
-      }, 700)
+        setTimeout(() => onNext(userName, uploadedProjects), 1500)
+      }, 1800)
     }
   }
 
-  const handleContinue = () => {
+  const handleContinue = (projects) => {
     if (step !== 2) return
+    setUploadedProjects(projects)
+    setThinking(true)
     setTimeout(() => {
+      setThinking(false)
       addMsg({ role: 'foli', text: "Love your work! Last one. How would you describe your personal style in three words?" })
       setStep(3)
-    }, 400)
+    }, 1700)
   }
 
   const handleKey = (e) => { if (e.key === 'Enter') handleSend() }
@@ -109,12 +158,8 @@ export default function ChatbotScreen({ onNext }) {
 
       {/* ── NavBar ── */}
       <header className="bg-surface/60 backdrop-blur-xl border-b border-on-surface/10 sticky top-0 z-50 h-20">
-        <nav className="flex justify-between items-center px-16 w-full max-w-[1200px] mx-auto h-full">
-          <div className="text-2xl font-semibold tracking-tight text-on-surface">FOLIO.</div>
-          <div className="flex items-center gap-8">
-            <a className="text-on-surface-variant font-medium text-sm hover:text-primary transition-colors" href="#">About</a>
-            <GlassButton className="px-6 py-3 text-sm">Log In</GlassButton>
-          </div>
+        <nav className="flex justify-center items-center px-16 w-full max-w-[1200px] mx-auto h-full">
+          <img src="/folio-logo.png" alt="FOLIO" className="h-9 w-auto" />
         </nav>
       </header>
 
@@ -161,6 +206,7 @@ export default function ChatbotScreen({ onNext }) {
                       )}
                     </motion.div>
                   ))}
+                  {thinking && <ThinkingBubble key="thinking" />}
                 </AnimatePresence>
                 <div ref={bottomRef} />
               </div>
@@ -199,22 +245,69 @@ export default function ChatbotScreen({ onNext }) {
   )
 }
 
-// ── Project upload slots ───────────────────────────────────────────────────────
+// ── Interactive project upload slots ─────────────────────────────────────────
 function ProjectSlots({ onContinue }) {
   const [done, setDone] = useState(false)
-  const go = () => { if (!done) { setDone(true); onContinue() } }
+  const [projects, setProjects] = useState(DEFAULT_PROJECTS)
+  const fileRefs = useRef([null, null])
+
+  const handleImageUpload = (i, file) => {
+    if (!file) return
+    const url = URL.createObjectURL(file)
+    setProjects(prev => prev.map((p, idx) => idx === i ? { ...p, imageUrl: url } : p))
+  }
+
+  const handleField = (i, field, value) => {
+    setProjects(prev => prev.map((p, idx) => idx === i ? { ...p, [field]: value } : p))
+  }
+
+  const go = () => { if (!done) { setDone(true); onContinue(projects) } }
 
   return (
     <div className="mt-4 space-y-3">
-      {PROJECTS.map((p, i) => (
-        <motion.div key={p.id} className="flex gap-3 items-center bg-white/70 rounded-xl p-3"
+      {projects.map((p, i) => (
+        <motion.div key={p.id} className="bg-white/70 rounded-xl p-3 space-y-2"
           initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: i * 0.12 }}>
-          <div className="w-16 h-12 rounded-lg flex-shrink-0" style={{ background: p.gradient }} />
-          <div className="flex-1 min-w-0">
-            <p className="font-semibold text-xs text-on-surface truncate">{p.title}</p>
-            <p className="text-xs font-light text-on-surface-variant truncate">{p.description}</p>
-          </div>
+          transition={{ delay: i * 0.12 }}
+        >
+          {/* Clickable image upload area */}
+          <motion.div
+            className="w-full rounded-lg overflow-hidden cursor-pointer relative flex items-center justify-center group"
+            style={{ height: 72, background: p.imageUrl ? 'transparent' : p.gradient }}
+            onClick={() => !done && fileRefs.current[i]?.click()}
+            whileHover={!done ? { opacity: 0.88 } : {}}
+          >
+            {p.imageUrl ? (
+              <img src={p.imageUrl} className="w-full h-full object-cover" alt="" />
+            ) : (
+              <span className="text-white/85 text-[11px] font-medium select-none">
+                + Upload image
+              </span>
+            )}
+            <input
+              ref={el => fileRefs.current[i] = el}
+              type="file" accept="image/*" className="hidden"
+              onChange={e => handleImageUpload(i, e.target.files[0])}
+            />
+          </motion.div>
+          {/* Title */}
+          <input
+            className="w-full bg-white/60 rounded-lg px-3 py-1.5 text-xs font-semibold text-on-surface focus:outline-none focus:ring-1 focus:ring-primary/40"
+            style={{ fontFamily: 'Sora, sans-serif' }}
+            placeholder="Project title"
+            value={p.title}
+            disabled={done}
+            onChange={e => handleField(i, 'title', e.target.value)}
+          />
+          {/* Description */}
+          <input
+            className="w-full bg-white/60 rounded-lg px-3 py-1.5 text-xs font-light text-on-surface-variant focus:outline-none focus:ring-1 focus:ring-primary/40"
+            style={{ fontFamily: 'Sora, sans-serif' }}
+            placeholder="One-line description"
+            value={p.description}
+            disabled={done}
+            onChange={e => handleField(i, 'description', e.target.value)}
+          />
         </motion.div>
       ))}
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>

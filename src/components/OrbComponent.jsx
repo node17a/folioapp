@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
 
 /**
@@ -100,13 +100,53 @@ export const ORB_PALETTES = [
     glowA:  'rgba(130,60,245,0.68)',
     glowB:  'rgba(255,70,125,0.42)',
   },
+  { // 10 – Indigo Lavender (reference: deep indigo → soft lavender, clean premium)
+    wash:   'rgba(88,  38, 215, 0.72)',
+    patchA: 'rgba(148, 98, 255, 0.82)',
+    patchB: 'rgba(178,138, 255, 0.65)',
+    patchC: 'rgba(102, 55, 218, 0.56)',
+    glowA:  'rgba(110, 55, 235, 0.65)',
+    glowB:  'rgba(165,125, 255, 0.45)',
+  },
 ]
 
-// ── Blinking eyes — only Framer Motion usage inside OrbComponent ─────────────
-function BlinkingEyes({ size }) {
-  const w   = Math.max(size * 0.075, 5)
-  const h   = Math.max(size * 0.18,  9)
-  const gap = Math.max(size * 0.11,  6)
+// ── Blinking eyes with cursor-following ──────────────────────────────────────
+function BlinkingEyes({ size, containerRef }) {
+  const w          = Math.max(size * 0.075, 5)
+  const h          = Math.max(size * 0.18,  9)
+  const gap        = Math.max(size * 0.11,  6)
+  const wrapperRef = useRef(null)
+  const lastMouse  = useRef({ x: 0, y: 0 })
+
+  // Follow cursor + re-evaluate on scroll (orb may have moved in viewport)
+  useEffect(() => {
+    const update = () => {
+      if (!containerRef?.current || !wrapperRef.current) return
+      const rect  = containerRef.current.getBoundingClientRect()
+      const cx    = rect.left + rect.width  / 2
+      const cy    = rect.top  + rect.height / 2
+      const dx    = lastMouse.current.x - cx
+      const dy    = lastMouse.current.y - cy
+      const dist  = Math.sqrt(dx * dx + dy * dy) || 1
+      const max   = Math.max(size * 0.06, 3)
+      const norm  = Math.min(dist / (size * 1.5), 1)
+      const tx    = (dx / dist) * max * norm
+      const ty    = (dy / dist) * max * norm
+      wrapperRef.current.style.transform = `translate(${tx}px,${ty}px)`
+    }
+
+    const onMove = (e) => {
+      lastMouse.current = { x: e.clientX, y: e.clientY }
+      update()
+    }
+
+    window.addEventListener('mousemove', onMove,   { passive: true })
+    window.addEventListener('scroll',   update,    { passive: true })
+    return () => {
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('scroll',   update)
+    }
+  }, [size, containerRef])
 
   const [d0, d1] = useMemo(() => {
     const b = Math.random() * 2.5
@@ -118,10 +158,18 @@ function BlinkingEyes({ size }) {
     times: [0, 0.42, 0.50, 0.58, 1],
     ease: 'easeInOut', delay: d, repeatDelay: 1.5,
   })
-  const eye = { width: w, height: h, background: 'rgba(255,255,255,0.92)', borderRadius: 999, transformOrigin: 'center' }
+  const eye = {
+    width: w, height: h,
+    background: 'rgba(255,255,255,0.96)',
+    borderRadius: 999,
+    transformOrigin: 'center',
+    boxShadow: '0 2px 10px rgba(0,0,0,0.28), 0 0 0 1.5px rgba(0,0,0,0.08)',
+  }
 
   return (
-    <div style={{ display: 'flex', gap, alignItems: 'center' }}>
+    // Outer div: JS-driven cursor translate (CSS transition smooths it)
+    // Inner motion.divs: Framer Motion scaleY blink — no transform conflict
+    <div ref={wrapperRef} style={{ display: 'flex', gap, alignItems: 'center', transition: 'transform 0.14s ease-out' }}>
       <motion.div style={eye} animate={{ scaleY: [1,1,0.05,1,1] }} transition={mkT(d0)} />
       <motion.div style={eye} animate={{ scaleY: [1,1,0.05,1,1] }} transition={mkT(d1)} />
     </div>
@@ -142,6 +190,7 @@ export default function OrbComponent({
   className     = '',
   style         = {},
 }) {
+  const containerRef = useRef(null)
   const s    = typeof size === 'number' ? `${size}px` : size
   const n    = typeof size === 'number' ? size : parseInt(size)
   const p    = ORB_PALETTES[Math.abs(paletteIndex) % ORB_PALETTES.length]
@@ -172,7 +221,7 @@ export default function OrbComponent({
 
   // ── Glass crystal sphere ───────────────────────────────────────────────────
   return (
-    <div className={`relative flex-shrink-0 ${className}`}
+    <div ref={containerRef} className={`relative flex-shrink-0 ${className}`}
       style={{ width: s, height: s, opacity, ...style }}>
 
       {/* Float wrapper — everything floats together, never blocks clicks */}
@@ -208,9 +257,9 @@ export default function OrbComponent({
           willChange: 'transform, filter',
         }}>
 
-          {/* 1. Glass base — translucent white-blue, lighter in center */}
+          {/* 1. Glass base — translucent, reduced opacity so colour patches saturate through */}
           <div className="absolute inset-0" style={{
-            background: 'radial-gradient(circle at 52% 46%, rgba(255,255,255,0.96) 0%, rgba(230,242,255,0.88) 30%, rgba(198,224,255,0.70) 62%, rgba(170,208,255,0.45) 100%)',
+            background: 'radial-gradient(circle at 52% 46%, rgba(255,255,255,0.76) 0%, rgba(220,235,255,0.62) 30%, rgba(190,218,255,0.44) 62%, rgba(160,200,255,0.24) 100%)',
           }} />
 
           {/* 2. Spinning conic wash — swirling light inside the glass */}
@@ -283,7 +332,7 @@ export default function OrbComponent({
         {hasEyes && (
           <div className="absolute inset-0 flex items-center justify-center"
             style={{ zIndex: 10, paddingTop: `${Math.round(n * 0.04)}px` }}>
-            <BlinkingEyes size={n} />
+            <BlinkingEyes size={n} containerRef={containerRef} />
           </div>
         )}
       </div>

@@ -23,7 +23,7 @@ export default function SynthesizingScreen({ onComplete }) {
     >
       {/* Logo */}
       <div className="fixed left-16 top-8">
-        <span className="text-2xl font-semibold tracking-tight text-on-surface">FOLIO.</span>
+        <img src="/folio-logo.png" alt="FOLIO" className="h-9 w-auto" />
       </div>
 
       {/* Scattered character orbs */}
